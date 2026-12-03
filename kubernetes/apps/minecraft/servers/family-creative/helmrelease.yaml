@@ -11,30 +11,83 @@ spec:
   values:
     resources:
       requests:
-        cpu: 500m
-        memory: 1500Mi
+        cpu: 512m
+        memory: 1000Mi
     workloadAsStatefulSet: true
     strategyType: RollingUpdate
-    # LAN-only: own LB IP (not behind mc-router, not port-forwarded); hostname annotation is picked up by opnsense-dns only
     serviceAnnotations:
-      lbipam.cilium.io/ips: 192.168.100.39
-      external-dns.alpha.kubernetes.io/hostname: ${APP}.${SECRET_DOMAIN}
+      mc-router.itzg.me/externalServerName: ${APP}.mc.${SECRET_DOMAIN}
       reloader.stakater.com/auto: "true"
     minecraftServer:
       eula: "TRUE"
-      type: "VANILLA"
-      version: "LATEST"
-      serviceType: LoadBalancer
+      # fabric only for server-side bluemap; gameplay is vanilla and vanilla clients can join
+      type: "FABRIC"
+      # renovate: datasource=custom.modrinth-game-versions packageName=bluemap
+      version: "26.3"
       motd: "Family Creative"
       difficulty: peaceful
-      gameMode: creative
       forcegameMode: true
+      gameMode: creative
       pvp: false
       memory: ""
+      whitelist: ${WHITELIST}
       ops: ${OPS}
+      modrinth:
+        projects:
+          - fabric-api
+          - chunky
+          - bluemap
+      extraPorts:
+        - name: map
+          containerPort: 8100
+          protocol: TCP
+          service:
+            enabled: true
+            type: ClusterIP
+            port: 8100
     extraEnv:
       EXISTING_OPS_FILE: SKIP
+      EXISTING_WHITELIST_FILE: SKIP
     persistence:
       dataDir:
         enabled: true
         existingClaim: ${APP}
+    # bluemap regenerates these as current-format defaults each start; custom settings belong in the bluemap-config configmap (see servers/README.md)
+    # mkdir pre-creates the config dirs as the app user so the core.conf subPath mount doesn't leave them root-owned on a fresh PVC
+    initContainers:
+      - name: bluemap-config-reset
+        image: busybox:stable
+        command:
+          - sh
+          - -c
+          - >-
+            mkdir -p /data/config/bluemap &&
+            rm -rf
+            /data/config/bluemap/maps
+            /data/config/bluemap/plugin.conf
+            /data/config/bluemap/webapp.conf
+            /data/config/bluemap/webserver.conf
+            /data/bluemap/web/index.html
+        volumeMounts:
+          - name: datadir
+            mountPath: /data
+    extraVolumes:
+      - volumeMounts:
+          - name: bluemap-config
+            mountPath: /data/config/bluemap/core.conf
+            subPath: core.conf
+        volumes:
+          - name: bluemap-config
+            configMap:
+              name: bluemap-config
+    extraDeploy:
+      - |
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: bluemap-config # Will be prefixed
+        data:
+          core.conf: |
+            accept-download: true
+            data: "/data/bluemap/web"
+            render-thread-count: 2

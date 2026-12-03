@@ -168,8 +168,11 @@ metadata:
   name: &app family-creative
   namespace: &namespace minecraft
 spec:
+  dependsOn:
+    - name: mc-router
   components:
     - ../../../../components/volsync
+    - ../common
   interval: 1h
   path: ./kubernetes/apps/minecraft/servers/family-creative
   postBuild:
