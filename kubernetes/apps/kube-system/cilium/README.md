@@ -52,3 +52,4 @@ address here before adding a Service.
 | 192.168.100.36 | mc-router | minecraft |
 | 192.168.100.37 | unifi | network |
 | 192.168.100.38 | valheim | game-servers |
+| 192.168.100.39 | family-creative-mc-minecraft | minecraft |

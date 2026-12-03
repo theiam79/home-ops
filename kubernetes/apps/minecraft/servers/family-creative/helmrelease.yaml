@@ -1,0 +1,40 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ${APP}-mc
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: minecraft
+  values:
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1500Mi
+    workloadAsStatefulSet: true
+    strategyType: RollingUpdate
+    # LAN-only: own LB IP (not behind mc-router, not port-forwarded); hostname annotation is picked up by opnsense-dns only
+    serviceAnnotations:
+      lbipam.cilium.io/ips: 192.168.100.39
+      external-dns.alpha.kubernetes.io/hostname: ${APP}.${SECRET_DOMAIN}
+      reloader.stakater.com/auto: "true"
+    minecraftServer:
+      eula: "TRUE"
+      type: "VANILLA"
+      version: "LATEST"
+      serviceType: LoadBalancer
+      motd: "Family Creative"
+      difficulty: peaceful
+      gameMode: creative
+      forcegameMode: true
+      pvp: false
+      memory: ""
+      ops: ${OPS}
+    extraEnv:
+      EXISTING_OPS_FILE: SKIP
+    persistence:
+      dataDir:
+        enabled: true
+        existingClaim: ${APP}
