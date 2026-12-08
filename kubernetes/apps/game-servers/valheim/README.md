@@ -239,10 +239,11 @@ the `MODS` change. `--dry-run` prints the profile without uploading.
 endpoint instead of Thunderstore's; that code imports only in Gale. BepInExPack
 always comes from Thunderstore regardless.
 
-**Compatibility state (2026-12 update: public build 27032955, netver 42):**
+**Compatibility state (2026-12 update: Valheim l-1.0.32, netver 42):**
 clients on the late-November patch were refused (`their:42, mine:41`) from
-2026-11-25 until the server left l-1.0.20 via the one-off `UPDATE_ON_STARTUP`
-override. Pins moved with it: Jotunn 2.30.2 -> 2.30.3 (2026-11-26; build-menu
+2026-11-25 (patch 1.0.30; hotfixes 1.0.31/1.0.32 kept netver 42) until the
+server took l-1.0.32 (build 27032955) on 2026-12-08 via the one-off
+`UPDATE_ON_STARTUP` override; 9/9 mods loaded. Pins moved with it: Jotunn 2.30.2 -> 2.30.3 (2026-11-26; build-menu
 ghost fix, quieter Deep North asset warnings, needs 1.0.30+ only for
 SoftReference locations), AzuExtendedPlayerInventory 2.6.3 -> 2.6.6 (2.6.5
 fixes the stats panel erroring on 1.0.21+, plus vanity fixes),
@@ -251,8 +252,8 @@ ReforgedPotential 2.0.7 -> 2.0.12 (2.0.11 drops `upgrade_chances.json` for a
 Success`, `Consume Idols Only On Failure`; `Upgrade Chance`/`Break Chance` keys
 are unchanged so our values carry over; shields follow a 3-step idol
 progression). Client side: BepInExPack 5.4.2360 (BepInEx 5.4.23.6, Doorstop
-4.6.0; the server keeps the 5.4.2351 Odin installed, BepInEx is not
-version-checked) and PlantEasily 2.3.1 (compiled against 1.0.20, adds
+4.6.0; Odin pulls the latest pack onto the server on reinstall, so the server
+moved too, and BepInEx itself is not version-checked) and PlantEasily 2.3.1 (compiled against 1.0.20, adds
 `ReplantStyle`). AdvancedPortals, PlantEverything, LetMeSleep, BCT,
 AzuContainerSizes and AzuAutoStore had no release and load unchanged.
 
