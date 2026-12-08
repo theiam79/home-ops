@@ -31,11 +31,11 @@ HELMRELEASE = APP_DIR / "app" / "helmrelease.yaml"
 DOCS = [APP_DIR / "README.md", APP_DIR / "PLAYERS.md"]
 
 PROFILE_NAME = "Tired Old Vikings"
-BEPINEX = "denikson-BepInExPack_Valheim-5.4.2351"
+BEPINEX = "denikson-BepInExPack_Valheim-5.4.2360"
 # Installed on clients only (by their README or by choice; README "Mods" says which).
 # Same `hex:` prefix convention as MODS if one ever comes from Hexium.
 CLIENT_ONLY = [
-    "Advize-PlantEasily-2.3.0",
+    "Advize-PlantEasily-2.3.1",
     "hex:Azumatt-Build_Camera_Custom_Hammers_Edition-1.3.4",
     "javadevils-OCDheim-0.3.4",
     "F1shar-SpawnSuppressionVisualizer-1.1.0",

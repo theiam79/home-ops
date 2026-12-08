@@ -33,15 +33,15 @@ spec:
               # Mods: server-side set, pinned; friends' profile and configs in README "Mods"
               TYPE: BepInEx
               MODS: |
-                ValheimModding-Jotunn-2.30.2
+                ValheimModding-Jotunn-2.30.3
                 RandyKnapp-AdvancedPortals-1.2.0
                 Advize-PlantEverything-1.21.4
                 Blockheim-LetMeSleep-1.0.5
-                hex:Azumatt-AzuExtendedPlayerInventory-2.6.3
+                hex:Azumatt-AzuExtendedPlayerInventory-2.6.6
                 hex:Azumatt-AzuContainerSizes-1.1.8
                 hex:Azumatt-AzuAutoStore-3.1.7
                 nbusseneau-Better_Cartography_Table-1.0.0
-                Akuichi-ReforgedPotential-2.0.7
+                Akuichi-ReforgedPotential-2.0.12
               # Game updates are deliberate once modded (README "Updating with mods").
               UPDATE_ON_STARTUP: "0"
               AUTO_UPDATE: "0"

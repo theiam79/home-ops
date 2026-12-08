@@ -36,7 +36,7 @@ carries the same mods:
 
 <!-- profile-code -->
 ```
-7de3a451580e52a505a922cf140e9371
+afa1f8ed6b401dbaf3e8463dc84fc0e8
 ```
 <!-- /profile-code -->
 
@@ -47,16 +47,16 @@ install these thirteen from Gale's mod browser, exact versions, in this order
 (the Azumatt ones show up only when Hexium is enabled as a source):
 
 ```
-denikson-BepInExPack_Valheim                 5.4.2351
-ValheimModding-Jotunn                        2.30.2
+denikson-BepInExPack_Valheim                 5.4.2360
+ValheimModding-Jotunn                        2.30.3
 RandyKnapp-AdvancedPortals                   1.2.0
 Advize-PlantEverything                       1.21.4
-Azumatt-AzuExtendedPlayerInventory           2.6.3
+Azumatt-AzuExtendedPlayerInventory           2.6.6
 Azumatt-AzuContainerSizes                    1.1.8
 Azumatt-AzuAutoStore                         3.1.7
 nbusseneau-Better_Cartography_Table          1.0.0
-Akuichi-ReforgedPotential                    2.0.7
-Advize-PlantEasily                           2.3.0
+Akuichi-ReforgedPotential                    2.0.12
+Advize-PlantEasily                           2.3.1
 Azumatt-Build_Camera_Custom_Hammers_Edition  1.3.4
 javadevils-OCDheim                           0.3.4
 F1shar-SpawnSuppressionVisualizer            1.1.0
