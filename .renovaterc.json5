@@ -63,6 +63,17 @@
       ignoreTests: true,
     },
     {
+      // After the mise auto-merge rule: one PR moves talosctl, talenv.yaml and the tuppr
+      // TalosUpgrade together, and never auto-merges (it rolls every node)
+      description: "Talos Group",
+      groupName: "talos",
+      matchPackageNames: ["/siderolabs\\/talos$/"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      automerge: false,
+    },
+    {
       matchUpdateTypes: ["major"],
       semanticCommitType: "feat",
       commitMessagePrefix: "{{semanticCommitType}}({{semanticCommitScope}})!:",
@@ -158,6 +169,18 @@
       matchDatasources: ["docker"],
       matchPackageNames: ["docker.io/library/mongo"],
       allowedVersions: "<8.1",
+    },
+    {
+      description: "MariaDB: stay on the 12.3 LTS line; 13.x is a rolling release with no downgrade path (hold issue tracks next LTS)",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["mariadb", "docker.io/library/mariadb"],
+      allowedVersions: "<13",
+    },
+    {
+      description: "qBittorrent: stay on 5.2.x for client compatibility; validate before raising (patches only)",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/home-operations/qbittorrent-libtorrentv1"],
+      allowedVersions: "<5.3",
     },
   ],
   customManagers: [

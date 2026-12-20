@@ -2,8 +2,8 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app musicseerr
-  namespace: &namespace media
+  name: &app prusa-connect
+  namespace: &namespace default
 spec:
   commonMetadata:
     labels:
@@ -15,14 +15,17 @@ spec:
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h
-  path: ./kubernetes/apps/media/musicseerr/app
+  path: ./kubernetes/apps/default/prusa-connect/app
   postBuild:
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
     substitute:
       APP: *app
-      VOLSYNC_CAPACITY: 2Gi
+      GATUS_SUBDOMAIN: prusa
+      VOLSYNC_CAPACITY: 20Gi
+      VOLSYNC_PUID: "10001"
+      VOLSYNC_PGID: "10001"
   prune: true
   retryInterval: 2m
   sourceRef:

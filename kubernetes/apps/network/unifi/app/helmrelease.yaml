@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: lscr.io/linuxserver/unifi-network-application
-              tag: 10.6.101
+              tag: 10.6.109
             env:
               TZ: America/Chicago
               PUID: "1000"
@@ -72,7 +72,7 @@ spec:
           mongo:
             image:
               repository: docker.io/library/mongo
-              tag: 8.0.32
+              tag: 8.0.38
             # Same-pod access only; also keeps the kubelet's pod-IP probes honest
             args: ["--bind_ip", "127.0.0.1"]
             env:

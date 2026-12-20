@@ -144,36 +144,62 @@ restart never picks up an untested build.
 
 | Mod | Server | Client | Why |
 |---|---|---|---|
-| Jotunn | yes | yes | library for AdvancedPortals; version-checks clients on connect |
+| Jotunn | yes | yes | library for AdvancedPortals, OCDheim, BCT and ReforgedPotential; version-checks clients on connect |
 | AdvancedPortals | yes | yes | earned metal transport: Ancient (copper/tin, costs iron + ancient bark), Obsidian (iron, costs silver), Black Marble (everything, costs black metal + refined eitr). Vanilla portal untouched |
 | PlantEverything | yes | yes | plant berries, mushrooms, flowers, saplings and more with the cultivator; server-synced config |
 | LetMeSleep | yes | no | skip the night when a fraction of online players are in bed |
+| AzuExtendedPlayerInventory | yes | yes | equipment slots, quick slots (3) and extra inventory rows; Hexium. Server holds the synced config (rows, slot count, vanity/loadout buttons) and kicks clients without the mod. **One-way:** removing it can lose whatever sits in its extra rows and slots, so everyone empties them into a chest first |
+| AzuContainerSizes | yes | yes | bigger chests, carts and ship holds to absorb `resources=muchmore`; Hexium. Defaults are vanilla sizes, so it changes nothing until configured. Shrinking a size later keeps items (the chest grows back to fit overflow, 1.1.4+) |
+| AzuAutoStore | yes | yes | `.` dumps inventory into chests within 5 m that already hold that item; favorited items and slots are skipped. Also pulls dropped items off the ground into nearby chests (per-container range, see "Mod configs"); Hexium |
+| Better Cartography Table | yes | yes | pins are private by default and shared one at a time to a table (public pins; guild pins only with the Guilds mod, not installed); opening a table syncs exploration both ways, no separate Read/Write. Pins live on **one** table per player: using a different table asks to switch and swaps the public pin set (an empty table offers to take your pins, for relocating). Server copy makes Jotunn refuse clients without it (minor-version strict). All its settings are per-client |
+| ReforgedPotential | yes | yes | Forge of Potential failure drops the item one level instead of destroying it (our config, see "Mod configs"). Rolls happen on the crafting client with the server's synced config; it declares no network-compatibility level, so the server does **not** refuse a client without it, and that client would roll vanilla odds. The synced profile is the guard |
 | PlantEasily | **no** | yes | bulk planting, grid snap, replant on harvest. Client-only by design; its README says not to install it on a dedicated server |
+| OCDheim | **no** | yes | world-grid snapping for building, hoe/cultivator areas and seeds (Alt), finer snap (Z), terrain-tweak removal. Client-only by choice: on the server every client would have to match its version. Its extra build pieces and vertical stacking are **on** in the sync profile (Tyler's call, 2026-10-04); they collapse for anyone who joins without OCDheim, which nothing on the server enforces, so the synced profile is the guard. Does not replace PlantEasily: it snaps one seed at a time, PlantEasily plants whole grids |
+| SpawnSuppressionVisualizer | **no** | yes | draws the no-spawn radius of workbenches, fires, wards and other base pieces on the ground (F7 toggles). Purely visual, nothing for the server (added to the sync profile by Tyler 2026-10-09) |
 | Build Camera CHE | **no** | yes | detached build camera on hammer, hoe and cultivator (Azumatt's Custom Hammers Edition). Hexium-only since 1.3.2. Client-only here on purpose: installed on the server it kicks every client that lacks the exact same version, in exchange for server-locked config. Add `hex:Azumatt-Build_Camera_Custom_Hammers_Edition-<ver>` to `MODS` if that trade is ever wanted |
 
 **Friend setup:** the player-facing walkthrough is [PLAYERS.md](PLAYERS.md)
 (fill in the address and password when you send it; neither is in the repo).
-Friends import Gale **sync** code `AQHGYV` (owned by Tyler's Discord login;
+Friends import Gale **sync** code `GC8AFW` (owned by Tyler's Discord login;
 exported by hand from Gale after each pin bump, then **Push update** so
 subscribers pull it automatically). The plain, manager-agnostic profile code
 minted from the repo carries the same list and is the fallback:
 
 <!-- profile-code -->
 ```
-5508cb5183ac79fb772e88e90167b2db
+afa1f8ed6b401dbaf3e8463dc84fc0e8
 ```
 <!-- /profile-code -->
 
 Equivalent manual profile, exact versions:
 
 ```
-denikson-BepInExPack_Valheim-5.4.2351
-ValheimModding-Jotunn-2.30.2
+denikson-BepInExPack_Valheim-5.4.2360
+ValheimModding-Jotunn-2.30.3
 RandyKnapp-AdvancedPortals-1.2.0
-Advize-PlantEverything-1.21.3
-Advize-PlantEasily-2.2.2
-Azumatt-Build_Camera_Custom_Hammers_Edition-1.3.3   (Hexium)
+Advize-PlantEverything-1.21.4
+Azumatt-AzuExtendedPlayerInventory-2.6.6            (Hexium)
+Azumatt-AzuContainerSizes-1.1.8                     (Hexium)
+Azumatt-AzuAutoStore-3.1.7                          (Hexium)
+nbusseneau-Better_Cartography_Table-1.0.0
+Akuichi-ReforgedPotential-2.0.12
+Advize-PlantEasily-2.3.1
+Azumatt-Build_Camera_Custom_Hammers_Edition-1.3.4   (Hexium)
+javadevils-OCDheim-0.3.4
+F1shar-SpawnSuppressionVisualizer-1.1.0
 ```
+
+**Client keybinds collide on defaults:** AzuAutoStore's favoriting modifier is
+Z (both slots), which is also OCDheim's precision-mode toggle, and Alt is
+OCDheim's grid-mode toggle. Rebind `Azumatt.AzuAutoStore.cfg`
+`[3 - Favoriting] FavoritingModifierKeybind1/2` to `LeftControl` in the Gale
+sync profile before pushing it (that key is client-side, not server-synced).
+AzuExtendedPlayerInventory has its own favoriting key (`[10 - Favoriting]`)
+but ignores it while AzuAutoStore is installed: there is one favorite set,
+stored by AzuAutoStore (`AzuAutoStore_player_<id>.dat`), and it protects items
+from both the `.` dump and the chest's Place Stacks / Stack All.
+PlantEasily (Right Ctrl + arrows, Left Shift, F6/F8/F10) and Build Camera (B)
+do not overlap.
 
 Jotunn rejects a client that is missing a server mod or runs a different
 version, and the dialog names what is missing (seen 2026-09-21: a friend on
@@ -186,8 +212,9 @@ lives only on Hexium (`hexium.gg`), where Azumatt publishes exclusively since
 2026 (the Thunderstore listing is deprecated at 1.3.1). r2modman and
 Thunderstore Mod Manager cannot read Hexium, so they can neither import this
 code nor install the mod by hand. Gale imports r2modman profiles in one click
-for anyone switching. Jotunn and BepInExPack are mirrored on Hexium; the rest
-of our mods are Thunderstore-only, which is fine because Gale reads both.
+for anyone switching. Jotunn and BepInExPack are mirrored on Hexium; the
+three Azu mods are Hexium-only like Build Camera, the rest Thunderstore-only,
+which is fine because Gale reads both.
 
 **Profile codes do not expire.** Thunderstore stores an exported profile by
 content hash with no expiry (checked in its source: `LegacyProfile` has only a
@@ -211,6 +238,61 @@ the `MODS` change. `--dry-run` prints the profile without uploading.
 `source: hexium` field and uploads the profile to Hexium's `legacyprofile`
 endpoint instead of Thunderstore's; that code imports only in Gale. BepInExPack
 always comes from Thunderstore regardless.
+
+**Compatibility state (2026-12 update: Valheim l-1.0.32, netver 42):**
+clients on the late-November patch were refused (`their:42, mine:41`) from
+2026-11-25 (patch 1.0.30; hotfixes 1.0.31/1.0.32 kept netver 42) until the
+server took l-1.0.32 (build 27032955) on 2026-12-08 via the one-off
+`UPDATE_ON_STARTUP` override; 9/9 mods loaded. Pins moved with it: Jotunn 2.30.2 -> 2.30.3 (2026-11-26; build-menu
+ghost fix, quieter Deep North asset warnings, needs 1.0.30+ only for
+SoftReference locations), AzuExtendedPlayerInventory 2.6.3 -> 2.6.6 (2.6.5
+fixes the stats panel erroring on 1.0.21+, plus vanity fixes),
+ReforgedPotential 2.0.7 -> 2.0.12 (2.0.11 drops `upgrade_chances.json` for a
+`Use Custom Chances` string and adds `Require Full Upgrade`, `Refund Idols On
+Success`, `Consume Idols Only On Failure`; `Upgrade Chance`/`Break Chance` keys
+are unchanged so our values carry over; shields follow a 3-step idol
+progression). Client side: BepInExPack 5.4.2360 (BepInEx 5.4.23.6, Doorstop
+4.6.0; Odin pulls the latest pack onto the server on reinstall, so the server
+moved too, and BepInEx itself is not version-checked) and PlantEasily 2.3.1 (compiled against 1.0.20, adds
+`ReplantStyle`). AdvancedPortals, PlantEverything, LetMeSleep, BCT,
+AzuContainerSizes and AzuAutoStore had no release and load unchanged.
+
+**Compatibility state (2026-10-18 update: Valheim l-1.0.20, netver 41):**
+clients updated first and were refused (`their:41, mine:40`) until the server
+took 1.0.20 (build 25909431) via the one-off `UPDATE_ON_STARTUP` override. All
+9 server mods loaded unchanged on 1.0.20; PlantEverything moves 1.21.3 ->
+1.21.4 (compiled against 1.0.20; crops now grow in the Ashlands when vanilla
+biome rules are enforced), on the server and the sync profile together. No
+Jotunn issues reported against 1.0.18-1.0.20.
+
+**Compatibility state (2026-10 table + forge batch: Valheim l-1.0.17, netver
+40):** Better Cartography Table 1.0.0 (2026-10-05) is its 1.0 release, built
+on Jotunn 2.30.2 (matches) and BepInEx 5.4.2351. It replaces the table's
+Read/Write with its own handler and keeps pins in its own ZDO key, so vanilla
+shared pins on existing tables are left alone (public pins are also copied
+into vanilla data for unmodded readers). ReforgedPotential 2.0.7 (2026-10-02)
+depends on Jotunn 2.26.1+ and syncs its config through Jotunn's
+`SynchronizationManager` (admin-only entries, file watcher); it patches the
+upgrade crafting path only, so nothing overlaps with the Azu mods or BCT.
+Neither has a 1.0.17-specific report either way; 1.0.17 did not move netver.
+AzuExtendedPlayerInventory rides along 2.6.1 -> 2.6.3: 2.6.2 pins items to
+their slot when the slot setup changes (server config, other mods, moving a
+character between servers), with a one-time shuffle of a few **unequipped**
+slot/quick-slot items on the first login after updating (nothing lost, move
+them back); 2.6.3 fixes its API patcher. Move the server and the sync
+profile together.
+
+**Compatibility state (2026-10 QoL batch: Valheim l-1.0.16, netver 40):** the
+server picked up 1.0.16 (build 25527701) on the 2026-10-01 restart because
+`UPDATE_ON_STARTUP` was still `"1"` from the September rollout; all four mods
+loaded and netver did not move. 1.0.16 only fixed Deep North terrain reverting,
+raid over-spawning and two achievements. AzuExtendedPlayerInventory 2.6.1 and
+AzuAutoStore 3.1.7 were built after 1.0.16; AzuContainerSizes 1.1.8 targets
+1.0 (1.1.7 added the Wardrobe and Grausten chest). AzuEPI 2.4.14 added
+AzuAutoStore favoriting compat; neither touches portals, planting or sleep.
+OCDheim 0.3.4 depends on Jotunn 2.30.2 (matches) and says 1.0.15 compat
+explicitly, with three releases since 1.0.16 and no break reported.
+PlantEasily 2.3.0 is compiled against 1.0.16.
 
 **Compatibility state (2026-09 update: Valheim l-1.0.15, netver 40):** the
 server moved from 1.0.12 to 1.0.15 together with the pins below; the network
@@ -259,6 +341,57 @@ the files):
 |---|---|---|---|
 | `blockchaaain.LetMeSleep.cfg` | `[General] ratio` | `0.3` | a third of online players in bed skips the night (mod default 0.5; range 0.01 to 1.0) |
 
+The three Azu mods are ServerSync with `Lock Configuration = On`: the server's
+file wins for every `[Synced with Server]` key, and a file watcher pushes an
+edit to connected clients on save, no restart needed. Settings to make after
+their first boot:
+
+- `Azumatt.AzuExtendedPlayerInventory.cfg`: `[0 - Presets] Apply Preset =
+  Minimal` (hides the vanity and loadout buttons, both server-synced; resets
+  itself to `None` once applied). The stats panel and layout it also touches
+  are per-client, so players apply the preset in their own copy for those.
+  `[2 - Inventory] Extra Inventory Rows` defaults to **0** (range 0-5);
+  `[3 - Quick Slots] Number of Quick Slots` to 3.
+- `Azumatt.AzuAutoStore.cfg` + `Azumatt.AzuAutoStore.yml`: `Player Range`
+  (the `.` dump) defaults to 5 m; ground pickup uses each container's `range`
+  in the yml (10 m for the example chests) and `Fallback Range` (10 m) for
+  containers not listed. `Must Have Existing Item To Pull` is on by default.
+- `Azumatt.AzuContainerSizes.cfg`: defaults are the vanilla sizes (rows x
+  columns; columns cap at 8, the inventory width; chest rows cap at 20, ship
+  and cart rows at 30):
+
+  | Container | Key prefix | Default |
+  |---|---|---|
+  | Personal chest | `Personal Chest` | 2 x 3 |
+  | Wood chest | `Wood Chest` | 2 x 5 |
+  | Reinforced chest | `Iron Chest` | 4 x 6 |
+  | Black metal chest | `Blackmetal Chest` | 4 x 8 |
+  | Wardrobe | `Wardrobe` | 10 x 5 |
+  | Grausten chest | `Grausten Chest` | 5 x 8 |
+  | Karve | `Karve` | 2 x 2 |
+  | Longship | `Longboat` | 3 x 6 |
+  | Cart | `Cart` | 3 x 6 |
+
+`akuichi.ReforgedPotential.cfg` (server-synced). Vanilla, per guides: 65 %
+success, 35 % the item is destroyed (35 % of materials back, never the idol),
+one idol per attempt, idols loot-only. Out of the box the mod is far more
+generous: 100 % success, craftable idols at the artisan table, a boss-gated
+level cap (5 + 4 per boss), idol cost rising by 1 every level and a 2 s craft.
+Target: vanilla rules, except a failure costs one level instead of the item:
+
+| Section | Key | Default | Set |
+|---|---|---|---|
+| `Upgrade Settings` | `Upgrade Chance` | `1` | `0.65` |
+| `Upgrade Settings` | `Break Chance` | `0` | `0` (failure = -1 level) |
+| `Upgrade Settings` | `Cost Increase Interval` | `1` | `0` (flat cost) |
+| `Upgrade Settings` | `Upgrade Crafting Time Base Duration` | `2` | `8` |
+| `Boss Progression` | `Enable Boss Progression` | `true` | `false` |
+| `Idol Progression` | `Enable Idol Progression` | `true` | `false` |
+| `Recipes` | `Enable Recipes` | `true` | `false` (idols stay loot) |
+
+`Consume Idols Only On Failure = true` is the softer option (a failure costs
+only the idol, the item keeps its level).
+
 PlantEverything ships with `[General] LockConfiguration = true` (admin-only
 synced changes) and vanilla-balanced defaults; its author suggests lowering the
 pickable respawn times (`[Berries]`, `[Mushrooms]`, `[Flowers]`, `[Debris]`,
@@ -278,7 +411,7 @@ is a short deliberate sequence rather than a surprise:
 
 1. Check Thunderstore for a Jotunn release dated after the new Valheim patch
    (AdvancedPortals and PlantEverything usually follow within a day or two),
-   and Hexium for Build Camera.
+   and Hexium for the Azu mods and Build Camera.
 2. Bump the pins in `MODS`, in `profile/export.py` (`BEPINEX`, `CLIENT_ONLY`)
    and in the friends' list above, same versions, then run the exporter with
    `--write` so both docs carry the new code.
@@ -297,7 +430,10 @@ server log prints `Network version check, their:N, mine:N` on every join.
 Rolling back is an env change: `TYPE: Vanilla` and no `MODS` drops the loader,
 and the world keeps working minus placed modded pieces (advanced portals and
 PlantEverything plantables turn into nothing, which is the usual mod-removal
-cost).
+cost). Before dropping AzuExtendedPlayerInventory or AzuContainerSizes, have
+everyone empty the extra inventory rows/slots and the beyond-vanilla chest
+slots: AzuEPI's own docs warn reverting can lose items, and what vanilla does
+with items past a chest's stock size is unverified.
 
 Thunderstore marks server-only mods, which need nothing on clients. Mods that
 use the RPC port need 2458 forwarded, which the forward above already covers.
