@@ -167,23 +167,23 @@ minted from the repo carries the same list and is the fallback:
 
 <!-- profile-code -->
 ```
-7de3a451580e52a505a922cf140e9371
+afa1f8ed6b401dbaf3e8463dc84fc0e8
 ```
 <!-- /profile-code -->
 
 Equivalent manual profile, exact versions:
 
 ```
-denikson-BepInExPack_Valheim-5.4.2351
-ValheimModding-Jotunn-2.30.2
+denikson-BepInExPack_Valheim-5.4.2360
+ValheimModding-Jotunn-2.30.3
 RandyKnapp-AdvancedPortals-1.2.0
 Advize-PlantEverything-1.21.4
-Azumatt-AzuExtendedPlayerInventory-2.6.3            (Hexium)
+Azumatt-AzuExtendedPlayerInventory-2.6.6            (Hexium)
 Azumatt-AzuContainerSizes-1.1.8                     (Hexium)
 Azumatt-AzuAutoStore-3.1.7                          (Hexium)
 nbusseneau-Better_Cartography_Table-1.0.0
-Akuichi-ReforgedPotential-2.0.7
-Advize-PlantEasily-2.3.0
+Akuichi-ReforgedPotential-2.0.12
+Advize-PlantEasily-2.3.1
 Azumatt-Build_Camera_Custom_Hammers_Edition-1.3.4   (Hexium)
 javadevils-OCDheim-0.3.4
 F1shar-SpawnSuppressionVisualizer-1.1.0
@@ -238,6 +238,24 @@ the `MODS` change. `--dry-run` prints the profile without uploading.
 `source: hexium` field and uploads the profile to Hexium's `legacyprofile`
 endpoint instead of Thunderstore's; that code imports only in Gale. BepInExPack
 always comes from Thunderstore regardless.
+
+**Compatibility state (2026-12 update: Valheim l-1.0.32, netver 42):**
+clients on the late-November patch were refused (`their:42, mine:41`) from
+2026-11-25 (patch 1.0.30; hotfixes 1.0.31/1.0.32 kept netver 42) until the
+server took l-1.0.32 (build 27032955) on 2026-12-08 via the one-off
+`UPDATE_ON_STARTUP` override; 9/9 mods loaded. Pins moved with it: Jotunn 2.30.2 -> 2.30.3 (2026-11-26; build-menu
+ghost fix, quieter Deep North asset warnings, needs 1.0.30+ only for
+SoftReference locations), AzuExtendedPlayerInventory 2.6.3 -> 2.6.6 (2.6.5
+fixes the stats panel erroring on 1.0.21+, plus vanity fixes),
+ReforgedPotential 2.0.7 -> 2.0.12 (2.0.11 drops `upgrade_chances.json` for a
+`Use Custom Chances` string and adds `Require Full Upgrade`, `Refund Idols On
+Success`, `Consume Idols Only On Failure`; `Upgrade Chance`/`Break Chance` keys
+are unchanged so our values carry over; shields follow a 3-step idol
+progression). Client side: BepInExPack 5.4.2360 (BepInEx 5.4.23.6, Doorstop
+4.6.0; Odin pulls the latest pack onto the server on reinstall, so the server
+moved too, and BepInEx itself is not version-checked) and PlantEasily 2.3.1 (compiled against 1.0.20, adds
+`ReplantStyle`). AdvancedPortals, PlantEverything, LetMeSleep, BCT,
+AzuContainerSizes and AzuAutoStore had no release and load unchanged.
 
 **Compatibility state (2026-10-18 update: Valheim l-1.0.20, netver 41):**
 clients updated first and were refused (`their:41, mine:40`) until the server

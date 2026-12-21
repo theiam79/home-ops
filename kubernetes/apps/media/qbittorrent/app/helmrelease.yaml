@@ -28,7 +28,7 @@ spec:
           routing:
             image:
               repository: ghcr.io/nicolaka/netshoot
-              tag: v0.16@sha256:b09d9b21381f47a79b3cbcb30da25266dc17186ea00ae65e99fdc51396f48e70
+              tag: v0.17@sha256:7c6d613e96cbd29bc74f2d1d35035eeb2ec5e7b1cfbbc3277bd697bc3db7b40a
             command:
               - /bin/bash
               - -c
@@ -53,7 +53,8 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/qbittorrent-libtorrentv1
-              tag: 5.2.3
+              # capped <5.3 in .renovaterc.json5 for client compatibility
+              tag: 5.2.4
             env:
               TZ: America/Chicago
               QBT_TORRENTING_PORT: "35338"
@@ -80,7 +81,7 @@ spec:
           mousehole:
             image:
               repository: tmmrtn/mousehole
-              tag: 0.5.0
+              tag: 0.6.0
             env:
               TZ: America/Chicago
               MOUSEHOLE_STATE_DIR_PATH: /srv/mousehole  # 0.5.0 default moved to /var/lib; pin to existing PVC mount

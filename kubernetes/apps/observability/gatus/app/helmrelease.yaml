@@ -17,7 +17,7 @@ spec:
           init-config:
             image:
               repository: ghcr.io/home-operations/k8s-sidecar
-              tag: 2.14.1@sha256:22eccb80b828a956eb31214ed5a0358c9efcbf575f196c2b859ac00bfd5dcef4
+              tag: 2.18.0@sha256:390b2c877441d2ea060a0ec8c3c3e830b9bf9fa64a09f27e30720c68908da475
             env:
               FOLDER: /config
               LABEL: gatus.io/enabled
@@ -35,7 +35,7 @@ spec:
           app:
             image:
               repository: ghcr.io/twin/gatus
-              tag: v5.37.0@sha256:094eb186e55235db367e90e9d56140e5897b7044c41de23cde4cc18e6da1242e
+              tag: v5.38.0@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415
             env:
               TZ: America/Chicago
               GATUS_CONFIG_PATH: /config

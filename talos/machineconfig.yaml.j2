@@ -30,14 +30,6 @@ machine:
       allowedKubernetesNamespaces:
         - system-upgrade
 {% endif %}
-  files:
-    - op: create
-      path: /etc/cri/conf.d/20-customization.part
-      content: |-
-        [plugins."io.containerd.cri.v1.images"]
-          discard_unpacked_layers = false
-        [plugins."io.containerd.cri.v1.runtime"]
-          device_ownership_from_security_context = true
   install:
     grubUseUKICmdline: true
     image: factory.talos.dev/installer/dc8730aa8cc7bfa5ef7e2b3284248f2631135b2faf4ae11aa997a0c1987b0eee:{{ ENV.TALOS_VERSION }}
@@ -124,6 +116,13 @@ cluster:
       enable-aggregator-routing: "true"
       feature-gates: MutatingAdmissionPolicy=true
       runtime-config: admissionregistration.k8s.io/v1beta1=true
+      # Authelia OIDC for kubectl (kubelogin); see talos/README.md "Kubernetes OIDC"
+      oidc-issuer-url: https://auth.tylerhundley.dev
+      oidc-client-id: kubernetes
+      oidc-username-claim: preferred_username
+      oidc-username-prefix: "oidc:"
+      oidc-groups-claim: groups
+      oidc-groups-prefix: "oidc:"
     auditPolicy:
       apiVersion: audit.k8s.io/v1
       kind: Policy
@@ -152,6 +151,17 @@ cluster:
       - 192.168.100.0/24
   allowSchedulingOnControlPlanes: true
 {% endif %}
+---
+# containerd fragment; replaces the .machine.files 20-customization.part
+# deprecated in Talos 1.14. Applying it restarts containerd, not the node.
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: home-ops
+content: |-
+  [plugins."io.containerd.cri.v1.images"]
+    discard_unpacked_layers = false
+  [plugins."io.containerd.cri.v1.runtime"]
+    device_ownership_from_security_context = true
 ---
 # Hardware watchdog (chipset iTCO timer) — see README "Hardware watchdog"
 apiVersion: v1alpha1
