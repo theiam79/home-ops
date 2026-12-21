@@ -26,14 +26,17 @@ tasks:
   default: task --list
 
   agent-kubeconfig:
-    desc: Write kubeconfig.agent for the read-only claude-reader ServiceAccount (uses your own login)
+    desc: 'Write kubeconfig.agent for the read-only claude-reader ServiceAccount (uses your own login) [DURATION=168h]'
     dir: '{{.ROOT_DIR}}'
     cmd: |
+      set -euo pipefail
       export SERVER CA TOKEN
       SERVER=$(yq '.clusters[0].cluster.server' kubeconfig.oidc.yaml)
       CA=$(yq '.clusters[0].cluster."certificate-authority-data"' kubeconfig.oidc.yaml)
-      TOKEN=$(kubectl -n auth get secret claude-reader-token -o jsonpath='{.data.token}' | base64 -d)
+      # Expiring token via the TokenRequest API; rerun this task when it lapses
+      TOKEN=$(kubectl -n auth create token claude-reader --duration={{.DURATION}})
       test -n "$TOKEN"
+      rm -f kubeconfig.agent
       umask 077
       yq -n '
         .apiVersion = "v1" | .kind = "Config" |
@@ -42,7 +45,9 @@ tasks:
         .contexts = [{"name": "claude-reader@kubernetes", "context": {"cluster": "kubernetes", "user": "claude-reader"}}] |
         ."current-context" = "claude-reader@kubernetes"
       ' > kubeconfig.agent
-      echo "wrote kubeconfig.agent; test with: scripts/agent-kube.sh kubectl auth whoami"
+      echo "wrote kubeconfig.agent (token valid {{.DURATION}}); test with: scripts/agent-kube.sh kubectl auth whoami"
+    vars:
+      DURATION: '{{.DURATION | default "168h"}}'
     preconditions:
       - which kubectl yq
       - test -f kubeconfig.oidc.yaml

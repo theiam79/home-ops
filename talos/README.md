@@ -96,21 +96,36 @@ AI agents (Claude Code) working on this repo read the cluster as the
 - `kubernetes/apps/auth/kube-agent` → ServiceAccount `auth/claude-reader`,
   bound to the built-in `view` role (namespaced reads and pod logs; no
   Secrets, exec or port-forward) and to `claude-reader` (cluster-scoped
-  resources, RBAC, and the CRD groups this repo uses). The token Secret is
-  filled in by the cluster.
-- `task agent-kubeconfig` writes `kubeconfig.agent` (git-ignored) with that
-  token, using your own login to read it. Rerun it if the Secret is recreated.
-- `scripts/agent-kube.sh kubectl|flux|helm …` runs a tool with
+  resources, RBAC, and the CRD groups this repo uses). No token Secret.
+- `task agent-kubeconfig` writes `kubeconfig.agent` (git-ignored) with an
+  expiring token from the TokenRequest API (`DURATION`, default `168h`),
+  using your own login. Rerun it when the token lapses; deleting the file and
+  letting it expire is the revocation path.
+- `scripts/agent-kube.sh kubectl|flux …` runs a tool with
   `kubeconfig.agent`. It clears `NO_PROXY`, because the Claude Code sandbox
   only lets traffic out through its proxy, and the sandbox exempts private IPs
-  from the proxy by default.
-- `.claude/settings.json` allows `192.168.100.5:6443` through the sandbox
-  proxy and denies the tools directly (`kubectl`, `flux`, `helm`,
-  `kubelogin`, `talosctl`, `bws`), so the agent has to use the wrapper.
+  from the proxy by default. No `helm`: it stores releases in Secrets, which
+  the reader cannot see; use `flux get hr -A`.
+- `.claude/settings.json` only allows `192.168.100.5:6443` through the
+  sandbox proxy. Denying `kubectl`, `talosctl`, `bws` etc. belongs in the
+  machine's managed settings, not here: this file applies on every machine,
+  including unsandboxed ones that still use those tools.
 
-Your own OIDC tokens in `~/.kube/cache` must be hidden from the sandbox: in it,
-`kubectl` through mise picks up `kubeconfig` and would use them. The machine's
-Claude Code settings do that.
+What keeps the agent from acting as you is the machine, not this repo:
+- Your own OIDC tokens in `~/.kube/cache` are hidden from the sandbox by the
+  machine's Claude Code managed settings; `kubectl` with the OIDC kubeconfig
+  then has nothing to reuse.
+- Keep admin credentials out of the checkout on agent machines: the bws admin
+  `kubeconfig`, `age.key`, `talos/clusterconfig/`. The sandbox can read the
+  working tree. On an OIDC-only machine point mise at the OIDC kubeconfig with
+  a git-ignored `.mise.local.toml` instead of copying it:
+
+  ```toml
+  [env]
+  KUBECONFIG = "{{config_root}}/kubeconfig.oidc.yaml"
+  ```
+- An Authelia prompt you did not start means something tried to log in as you:
+  deny it.
 
 New CRD group in the cluster? Add it to `claude-reader` in
 `kube-agent/app/rbac.yaml`. Never add the core group (`""`) with `*`: it holds

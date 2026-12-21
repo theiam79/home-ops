@@ -27,6 +27,7 @@ rules:
       - admissionregistration.k8s.io
       - apiextensions.k8s.io
       - apiregistration.k8s.io
+      - coordination.k8s.io
       - metrics.k8s.io
       - networking.k8s.io
       - node.k8s.io
@@ -35,8 +36,11 @@ rules:
       - snapshot.storage.k8s.io
       - storage.k8s.io
       - barmancloud.cnpg.io
+      - ceph.rook.io
       - cert-manager.io
       - cilium.io
+      - csi.ceph.io
+      - deviceplugin.intel.com
       - externaldns.k8s.io
       - external-secrets.io
       - gateway.envoyproxy.io
@@ -46,10 +50,13 @@ rules:
       - k8s.cni.cncf.io
       - kustomize.toolkit.fluxcd.io
       - monitoring.coreos.com
+      - nfd.k8s-sigs.io
       - notification.toolkit.fluxcd.io
+      - objectbucket.io
       - postgresql.cnpg.io
       - source.toolkit.fluxcd.io
       - tuppr.home-operations.com
+      - upgrade.cattle.io
       - volsync.backube
     resources: ["*"]
     verbs: [get, list, watch]

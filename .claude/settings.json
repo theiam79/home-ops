@@ -1,14 +1,4 @@
 {
-  "permissions": {
-    "deny": [
-      "Bash(kubectl *)",
-      "Bash(flux *)",
-      "Bash(helm *)",
-      "Bash(kubelogin *)",
-      "Bash(talosctl *)",
-      "Bash(bws *)"
-    ]
-  },
   "sandbox": {
     "network": {
       "allowedDomains": ["192.168.100.5:6443"]

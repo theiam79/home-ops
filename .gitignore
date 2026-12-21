@@ -13,6 +13,8 @@
 # Kubernetes
 kubeconfig
 kubeconfig.agent
+# Per-machine mise overrides, e.g. KUBECONFIG = kubeconfig.oidc.yaml
+.mise.local.toml
 talosconfig
 # Jinja-rendered Talos configs (contain secrets — talhelper's clusterconfig/
 # has its own auto-managed .gitignore; this directory needs an explicit one).
