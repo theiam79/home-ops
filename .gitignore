@@ -12,6 +12,7 @@
 /nodes.yaml
 # Kubernetes
 kubeconfig
+kubeconfig.agent
 talosconfig
 # Jinja-rendered Talos configs (contain secrets — talhelper's clusterconfig/
 # has its own auto-managed .gitignore; this directory needs an explicit one).

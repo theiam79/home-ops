@@ -25,6 +25,28 @@ tasks:
 
   default: task --list
 
+  agent-kubeconfig:
+    desc: Write kubeconfig.agent for the read-only claude-reader ServiceAccount (uses your own login)
+    dir: '{{.ROOT_DIR}}'
+    cmd: |
+      export SERVER CA TOKEN
+      SERVER=$(yq '.clusters[0].cluster.server' kubeconfig.oidc.yaml)
+      CA=$(yq '.clusters[0].cluster."certificate-authority-data"' kubeconfig.oidc.yaml)
+      TOKEN=$(kubectl -n auth get secret claude-reader-token -o jsonpath='{.data.token}' | base64 -d)
+      test -n "$TOKEN"
+      umask 077
+      yq -n '
+        .apiVersion = "v1" | .kind = "Config" |
+        .clusters = [{"name": "kubernetes", "cluster": {"server": strenv(SERVER), "certificate-authority-data": strenv(CA)}}] |
+        .users = [{"name": "claude-reader", "user": {"token": strenv(TOKEN)}}] |
+        .contexts = [{"name": "claude-reader@kubernetes", "context": {"cluster": "kubernetes", "user": "claude-reader"}}] |
+        ."current-context" = "claude-reader@kubernetes"
+      ' > kubeconfig.agent
+      echo "wrote kubeconfig.agent; test with: scripts/agent-kube.sh kubectl auth whoami"
+    preconditions:
+      - which kubectl yq
+      - test -f kubeconfig.oidc.yaml
+
   reconcile:
     desc: Force Flux to pull in changes from your Git repository
     cmd: flux --namespace flux-system reconcile kustomization flux-system --with-source

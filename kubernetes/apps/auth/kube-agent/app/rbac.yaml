@@ -1,0 +1,68 @@
+---
+# Built-in view: namespaced reads and pod logs, but no Secrets, exec or port-forward
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: claude-reader-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: claude-reader
+    namespace: auth
+---
+# What view leaves out: cluster-scoped resources, RBAC, and CRD groups that do
+# not aggregate into view. Never add the core group with "*": it holds Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: claude-reader
+rules:
+  - apiGroups: [""]
+    resources: [nodes, namespaces, persistentvolumes]
+    verbs: [get, list, watch]
+  - apiGroups:
+      - admissionregistration.k8s.io
+      - apiextensions.k8s.io
+      - apiregistration.k8s.io
+      - metrics.k8s.io
+      - networking.k8s.io
+      - node.k8s.io
+      - rbac.authorization.k8s.io
+      - scheduling.k8s.io
+      - snapshot.storage.k8s.io
+      - storage.k8s.io
+      - barmancloud.cnpg.io
+      - cert-manager.io
+      - cilium.io
+      - externaldns.k8s.io
+      - external-secrets.io
+      - gateway.envoyproxy.io
+      - gateway.networking.k8s.io
+      - helm.toolkit.fluxcd.io
+      - k8s.bitwarden.com
+      - k8s.cni.cncf.io
+      - kustomize.toolkit.fluxcd.io
+      - monitoring.coreos.com
+      - notification.toolkit.fluxcd.io
+      - postgresql.cnpg.io
+      - source.toolkit.fluxcd.io
+      - tuppr.home-operations.com
+      - volsync.backube
+    resources: ["*"]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: claude-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: claude-reader
+subjects:
+  - kind: ServiceAccount
+    name: claude-reader
+    namespace: auth

@@ -88,6 +88,34 @@ Notes:
   are rejected and must move to a `KubeAuthenticationConfig` document
   (`jwt[].issuer.url`, `audiences`, `claimMappings`).
 
+## Agent access
+
+AI agents (Claude Code) working on this repo read the cluster as the
+`claude-reader` ServiceAccount, never as you.
+
+- `kubernetes/apps/auth/kube-agent` → ServiceAccount `auth/claude-reader`,
+  bound to the built-in `view` role (namespaced reads and pod logs; no
+  Secrets, exec or port-forward) and to `claude-reader` (cluster-scoped
+  resources, RBAC, and the CRD groups this repo uses). The token Secret is
+  filled in by the cluster.
+- `task agent-kubeconfig` writes `kubeconfig.agent` (git-ignored) with that
+  token, using your own login to read it. Rerun it if the Secret is recreated.
+- `scripts/agent-kube.sh kubectl|flux|helm …` runs a tool with
+  `kubeconfig.agent`. It clears `NO_PROXY`, because the Claude Code sandbox
+  only lets traffic out through its proxy, and the sandbox exempts private IPs
+  from the proxy by default.
+- `.claude/settings.json` allows `192.168.100.5:6443` through the sandbox
+  proxy and denies the tools directly (`kubectl`, `flux`, `helm`,
+  `kubelogin`, `talosctl`, `bws`), so the agent has to use the wrapper.
+
+Your own OIDC tokens in `~/.kube/cache` must be hidden from the sandbox: in it,
+`kubectl` through mise picks up `kubeconfig` and would use them. The machine's
+Claude Code settings do that.
+
+New CRD group in the cluster? Add it to `claude-reader` in
+`kube-agent/app/rbac.yaml`. Never add the core group (`""`) with `*`: it holds
+Secrets.
+
 ## Hardware watchdog
 
 `machineconfig.yaml.j2` carries a `WatchdogTimerConfig` document for every
