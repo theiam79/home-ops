@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Run kubectl or flux as the read-only claude-reader ServiceAccount.
-# For AI agents in the Claude Code sandbox: clearing NO_PROXY sends the API
-# server's private IP through the sandbox proxy, the only way out of it.
+# Run kubectl or flux as the read-only agent-reader ServiceAccount.
+# For AI agents in a network-restricted sandbox (e.g. Claude Code's): clearing
+# NO_PROXY sends the API server's private IP through the sandbox proxy, the
+# only way out of it.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -17,7 +18,7 @@ case $tool in
   kubectl | flux) ;;
   helm)
     # helm keeps release state in Secrets, which the view role excludes
-    echo "helm needs Secrets, which claude-reader cannot read; use 'flux get hr -A'" >&2
+    echo "helm needs Secrets, which agent-reader cannot read; use 'flux get hr -A'" >&2
     exit 1
     ;;
   *)

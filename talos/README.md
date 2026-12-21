@@ -90,31 +90,33 @@ Notes:
 
 ## Agent access
 
-AI agents (Claude Code) working on this repo read the cluster as the
-`claude-reader` ServiceAccount, never as you.
+AI agents (any provider) working on this repo read the cluster as the
+`agent-reader` ServiceAccount, never as you.
 
-- `kubernetes/apps/auth/kube-agent` → ServiceAccount `auth/claude-reader`,
+- `kubernetes/apps/auth/kube-agent` → ServiceAccount `auth/agent-reader`,
   bound to the built-in `view` role (namespaced reads and pod logs; no
-  Secrets, exec or port-forward) and to `claude-reader` (cluster-scoped
+  Secrets, exec or port-forward) and to `agent-reader` (cluster-scoped
   resources, RBAC, and the CRD groups this repo uses). No token Secret.
 - `task agent-kubeconfig` writes `kubeconfig.agent` (git-ignored) with an
   expiring token from the TokenRequest API (`DURATION`, default `168h`),
-  using your own login. Rerun it when the token lapses; deleting the file and
-  letting it expire is the revocation path.
+  using your own login. Rerun it when the token lapses. To revoke early, delete
+  the ServiceAccount (Flux recreates it; `flux reconcile ks kube-agent -n auth`
+  to do it now): every token minted for the old one stops working.
 - `scripts/agent-kube.sh kubectl|flux …` runs a tool with
-  `kubeconfig.agent`. It clears `NO_PROXY`, because the Claude Code sandbox
-  only lets traffic out through its proxy, and the sandbox exempts private IPs
-  from the proxy by default. No `helm`: it stores releases in Secrets, which
+  `kubeconfig.agent`. It clears `NO_PROXY`, because agent sandboxes that
+  only let traffic out through a proxy (Claude Code's does) typically exempt
+  private IPs from that proxy. No `helm`: it stores releases in Secrets, which
   the reader cannot see; use `flux get hr -A`.
-- `.claude/settings.json` only allows `192.168.100.5:6443` through the
-  sandbox proxy. Denying `kubectl`, `talosctl`, `bws` etc. belongs in the
-  machine's managed settings, not here: this file applies on every machine,
-  including unsandboxed ones that still use those tools.
+- Agent sandbox config in the repo only opens the network path to the API
+  server (`.claude/settings.json` for Claude Code; other agents need the
+  equivalent allowance). Denying `kubectl`, `talosctl`, `bws` etc. belongs in
+  each machine's agent settings, not here: repo config applies on every
+  machine, including unsandboxed ones that still use those tools.
 
 What keeps the agent from acting as you is the machine, not this repo:
 - Your own OIDC tokens in `~/.kube/cache` are hidden from the sandbox by the
-  machine's Claude Code managed settings; `kubectl` with the OIDC kubeconfig
-  then has nothing to reuse.
+  machine's agent settings (managed settings, for Claude Code); `kubectl`
+  with the OIDC kubeconfig then has nothing to reuse.
 - Keep admin credentials out of the checkout on agent machines: the bws admin
   `kubeconfig`, `age.key`, `talos/clusterconfig/`. The sandbox can read the
   working tree. On an OIDC-only machine point mise at the OIDC kubeconfig with
@@ -127,7 +129,7 @@ What keeps the agent from acting as you is the machine, not this repo:
 - An Authelia prompt you did not start means something tried to log in as you:
   deny it.
 
-New CRD group in the cluster? Add it to `claude-reader` in
+New CRD group in the cluster? Add it to `agent-reader` in
 `kube-agent/app/rbac.yaml`. Never add the core group (`""`) with `*`: it holds
 Secrets.
 

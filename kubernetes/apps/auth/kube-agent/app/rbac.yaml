@@ -3,14 +3,14 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: claude-reader-view
+  name: agent-reader-view
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: view
 subjects:
   - kind: ServiceAccount
-    name: claude-reader
+    name: agent-reader
     namespace: auth
 ---
 # What view leaves out: cluster-scoped resources, RBAC, and CRD groups that do
@@ -18,7 +18,7 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: claude-reader
+  name: agent-reader
 rules:
   - apiGroups: [""]
     resources: [nodes, namespaces, persistentvolumes]
@@ -64,12 +64,12 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: claude-reader
+  name: agent-reader
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: claude-reader
+  name: agent-reader
 subjects:
   - kind: ServiceAccount
-    name: claude-reader
+    name: agent-reader
     namespace: auth
