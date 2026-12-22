@@ -1,0 +1,7 @@
+{
+  "sandbox": {
+    "network": {
+      "allowedDomains": ["192.168.100.5:6443"]
+    }
+  }
+}

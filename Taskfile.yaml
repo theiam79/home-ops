@@ -25,6 +25,33 @@ tasks:
 
   default: task --list
 
+  agent-kubeconfig:
+    desc: 'Write kubeconfig.agent for the read-only agent-reader ServiceAccount (uses your own login) [DURATION=168h]'
+    dir: '{{.ROOT_DIR}}'
+    cmd: |
+      set -euo pipefail
+      export SERVER CA TOKEN
+      SERVER=$(yq '.clusters[0].cluster.server' kubeconfig.oidc.yaml)
+      CA=$(yq '.clusters[0].cluster."certificate-authority-data"' kubeconfig.oidc.yaml)
+      # Expiring token via the TokenRequest API; rerun this task when it lapses
+      TOKEN=$(kubectl -n auth create token agent-reader --duration={{.DURATION}})
+      test -n "$TOKEN"
+      rm -f kubeconfig.agent
+      umask 077
+      yq -n '
+        .apiVersion = "v1" | .kind = "Config" |
+        .clusters = [{"name": "kubernetes", "cluster": {"server": strenv(SERVER), "certificate-authority-data": strenv(CA)}}] |
+        .users = [{"name": "agent-reader", "user": {"token": strenv(TOKEN)}}] |
+        .contexts = [{"name": "agent-reader@kubernetes", "context": {"cluster": "kubernetes", "user": "agent-reader"}}] |
+        ."current-context" = "agent-reader@kubernetes"
+      ' > kubeconfig.agent
+      echo "wrote kubeconfig.agent (token valid {{.DURATION}}); test with: scripts/agent-kube.sh kubectl auth whoami"
+    vars:
+      DURATION: '{{.DURATION | default "168h"}}'
+    preconditions:
+      - which kubectl yq
+      - test -f kubeconfig.oidc.yaml
+
   reconcile:
     desc: Force Flux to pull in changes from your Git repository
     cmd: flux --namespace flux-system reconcile kustomization flux-system --with-source
