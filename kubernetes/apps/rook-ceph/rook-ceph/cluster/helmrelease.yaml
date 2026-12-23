@@ -53,7 +53,7 @@ spec:
     # later majors are maintenance-window merges.
     cephImage:
       repository: quay.io/ceph/ceph
-      tag: v20.2.6
+      tag: v21.2.2
     cephClusterSpec:
       cephConfig:
         global:
