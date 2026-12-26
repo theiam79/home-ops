@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: lscr.io/linuxserver/unifi-network-application
-              tag: 10.6.109
+              tag: 10.6.111
             env:
               TZ: America/Chicago
               PUID: "1000"
