@@ -8,6 +8,23 @@ spec:
     kind: OCIRepository
     name: multus
   interval: 1h
+  # Multus 1.3.7 hardcodes CriticalAddonsOnly. Append to the rendered list.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: DaemonSet
+              name: multus
+            patch: |-
+              - op: add
+                path: /spec/template/spec/tolerations/-
+                value:
+                  key: dedicated
+                  operator: Equal
+                  value: local-ai
+                  effect: NoSchedule
   values:
     cni:
       binPath: /opt/cni/bin

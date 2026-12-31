@@ -1,4 +1,9 @@
 worker:
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: local-ai
+      effect: NoSchedule
   config:
     core:
       sources: ["custom", "pci", "usb"]
