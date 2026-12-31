@@ -11,4 +11,3 @@ resources:
   - ./matter-server/ks.yaml
   - ./zigbee2mqtt/ks.yaml
   - ./esphome/ks.yaml
-  - ./ollama/ks.yaml
