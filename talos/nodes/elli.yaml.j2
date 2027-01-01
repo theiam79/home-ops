@@ -48,3 +48,19 @@ kind: LinkAliasConfig
 name: mgmt0
 selector:
   match: mac(link.permanent_addr) == "0c:9d:92:85:2a:66"
+---
+# Local model weights on elli's 512 GB Kingston. Talos mounts u-models at /var/mnt/models.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: models
+provisioning:
+  diskSelector:
+    match: >-
+      !system_disk && disk.transport == "nvme" &&
+      disk.model == "KINGSTON OM3SGP4512K2-A00" && disk.size == 512110190592u
+  minSize: 470GiB
+  grow: true
+filesystem:
+  type: xfs
+mount:
+  secure: true
