@@ -18,9 +18,17 @@ machine:
       - name: nvidia_uvm
       - name: nvidia_drm
       - name: nvidia_modeset
+  kubelet:
+    extraConfig:
+      # NodeRestriction prevents a worker from modifying taints after registration.
+      registerWithTaints:
+        - key: dedicated
+          value: local-ai
+          effect: NoSchedule
   nodeLabels:
     clusterrole: highspeed
     nvidia.com/gpu.present: "true"
+    workload: local-ai
 ---
 apiVersion: v1alpha1
 kind: HostnameConfig

@@ -49,6 +49,22 @@ Drives, in order:
 
 Nodes must be in maintenance mode (fresh install) for step 3 to succeed.
 
+## Reserving elli for local inference
+
+The [elli template](nodes/elli.yaml.j2) sets the `workload=local-ai` label and
+registers new Node objects with `dedicated=local-ai:NoSchedule`. Inference pods
+should select that label and tolerate the taint. Existing pods stay in place
+until they exit or are drained.
+
+Merging the template does not apply it to Talos. Apply the rendered machine
+config during maintenance. Keep the existing taint in place, since
+`registerWithTaints` only takes effect when the kubelet creates a Node.
+Check after maintenance or a node rebuild with
+`kubectl get node elli -L workload,clusterrole` and
+`kubectl get node elli -o jsonpath='{.spec.taints}'`. If the dedicated taint
+is missing, restore it as a cluster administrator with
+`kubectl taint node elli dedicated=local-ai:NoSchedule`.
+
 ## Kubernetes OIDC
 
 Day-to-day `kubectl` authenticates through Authelia; the bws-minted admin
