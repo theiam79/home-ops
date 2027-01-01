@@ -10,6 +10,11 @@ spec:
     name: victoria-logs-collector
   values:
     fullnameOverride: victoria-logs-collector
+    tolerations:
+      - key: dedicated
+        operator: Equal
+        value: local-ai
+        effect: NoSchedule
     global:
       image:
         registry: quay.io
