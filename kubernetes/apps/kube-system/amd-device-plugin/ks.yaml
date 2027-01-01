@@ -1,0 +1,20 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: elli-amd-device-plugin
+  namespace: kube-system
+spec:
+  dependsOn:
+    - name: node-feature-discovery
+  interval: 1h
+  path: ./kubernetes/apps/kube-system/amd-device-plugin/app
+  prune: true
+  retryInterval: 2m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: kube-system
+  timeout: 5m
+  wait: true
