@@ -1,0 +1,59 @@
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: elli-amd-device-plugin
+spec:
+  selector:
+    matchLabels:
+      app: elli-amd-device-plugin
+  template:
+    metadata:
+      labels:
+        app: elli-amd-device-plugin
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/hostname: elli
+        kubernetes.io/arch: amd64
+        kubernetes.io/os: linux
+        workload: local-ai
+        feature.node.kubernetes.io/pci-0300_1002.present: "true"
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: local-ai
+          effect: NoSchedule
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: plugin
+          image: docker.io/rocm/k8s-device-plugin:1.31.0.12@sha256:6437c74f6566e5d11c20c42369fca7194315943aea91f7bd6c98de1b19caf117
+          # Use the image defaults for sysfs discovery and single-resource naming.
+          # Health polling stays disabled. The plugin needs no host device mounts.
+          securityContext:
+            # The kubelet registration directory is owned by root.
+            runAsUser: 0
+            runAsGroup: 0
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: registration
+              mountPath: /var/lib/kubelet/device-plugins
+      volumes:
+        - name: registration
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+            type: Directory

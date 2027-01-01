@@ -13,6 +13,7 @@ resources:
   # - ./spegel/ks.yaml
   - ./reflector/ks.yaml
   - ./netboot/ks.yaml
+  - ./amd-device-plugin/ks.yaml
   - ./intel-device-plugin/ks.yaml
   - ./node-feature-discovery/ks.yaml
   - ./snapshot-controller/ks.yaml

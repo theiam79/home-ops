@@ -1,0 +1,13 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: elli-amd-device-plugin
+spec:
+  # Kubelet registration uses local Unix sockets.
+  podSelector:
+    matchLabels:
+      app: elli-amd-device-plugin
+  policyTypes:
+    - Ingress
+    - Egress
