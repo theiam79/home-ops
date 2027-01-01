@@ -49,6 +49,18 @@ name: mgmt0
 selector:
   match: mac(link.permanent_addr) == "0c:9d:92:85:2a:66"
 ---
+# Replace the shared home-ops CRI fragment on elli. Preserve its image policy.
+# The AMD plugin also injects the primary DRM node. Keep its root:root 0600
+# permissions while non-root compute uses the world-accessible KFD and render nodes.
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: home-ops
+content: |-
+  [plugins."io.containerd.cri.v1.images"]
+    discard_unpacked_layers = false
+  [plugins."io.containerd.cri.v1.runtime"]
+    device_ownership_from_security_context = false
+---
 # Local model weights on elli's 512 GB Kingston. Talos mounts u-models at /var/mnt/models.
 apiVersion: v1alpha1
 kind: UserVolumeConfig
