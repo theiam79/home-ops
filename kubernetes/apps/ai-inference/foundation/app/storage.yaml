@@ -1,0 +1,61 @@
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-models
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+provisioner: kubernetes.io/no-provisioner
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: elli-models
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    # The PV controller fills in the claim UID after binding.
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+spec:
+  storageClassName: local-models
+  persistentVolumeReclaimPolicy: Retain
+  volumeMode: Filesystem
+  capacity:
+    storage: 450Gi
+  accessModes:
+    - ReadWriteOnce
+  claimRef:
+    namespace: ai-inference
+    name: gguf
+  local:
+    # Talos mounts the XFS user volume u-models here.
+    path: /var/mnt/models
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - elli
+            - key: workload
+              operator: In
+              values:
+                - local-ai
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gguf
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: local-models
+  volumeName: elli-models
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 450Gi
