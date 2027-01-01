@@ -46,6 +46,12 @@ spec:
         # grpcTimeout 30 vs 150, ctrlplugin replicas 1 vs 2.
         snapshotPolicy: volumeSnapshot
         grpcTimeout: 150
+        nodePlugin:
+          tolerations:
+            - key: dedicated
+              operator: Equal
+              value: local-ai
+              effect: NoSchedule
         controllerPlugin:
           replicas: 2
       cephfs:
