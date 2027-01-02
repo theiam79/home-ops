@@ -1,0 +1,48 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: fetch-qwen38-65e224ec-v1
+  namespace: ai-inference
+spec:
+  dependsOn:
+    - name: ai-inference-foundation
+  interval: 1h
+  path: ./kubernetes/apps/ai-inference/acquisition/fetch
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: ai-inference
+  timeout: 130m
+  healthChecks:
+    - apiVersion: batch/v1
+      kind: Job
+      name: fetch-qwen38-65e224ec-v1
+      namespace: ai-inference
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: publish-qwen38-65e224ec-v1
+  namespace: ai-inference
+spec:
+  dependsOn:
+    - name: fetch-qwen38-65e224ec-v1
+  interval: 1h
+  path: ./kubernetes/apps/ai-inference/acquisition/publish
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: ai-inference
+  timeout: 25m
+  healthChecks:
+    - apiVersion: batch/v1
+      kind: Job
+      name: publish-qwen38-65e224ec-v1
+      namespace: ai-inference

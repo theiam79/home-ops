@@ -6,3 +6,4 @@ namespace: ai-inference
 resources:
   - ./namespace.yaml
   - ./foundation/ks.yaml
+  - ./acquisition/ks.yaml
